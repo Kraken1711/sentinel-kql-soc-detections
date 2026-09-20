@@ -1,0 +1,13 @@
+// T1055 - Process Injection
+// Flags a process reaching into a sensitive system process
+// (lsass.exe, winlogon.exe, csrss.exe) it has no legitimate reason
+// to touch - commonly used for credential theft.
+
+datatable(TimeGenerated:datetime, EventID:int, SourceImage:string, TargetImage:string, User:string, Computer:string)
+[
+    datetime(2026-09-25T10:06:00Z), 8, @"C:\Windows\System32\notepad.exe", @"C:\Windows\System32\lsass.exe", @"CORP\jsmith", "WORKSTATION-07",
+    datetime(2026-09-25T10:07:00Z), 8, @"C:\Windows\System32\services.exe", @"C:\Windows\System32\svchost.exe", @"NT AUTHORITY\SYSTEM", "WORKSTATION-01"
+]
+| where EventID == 8
+| where TargetImage has_any ("lsass.exe", "winlogon.exe", "csrss.exe")
+| extend Technique = "T1055 - Process Injection", Severity = "Critical"

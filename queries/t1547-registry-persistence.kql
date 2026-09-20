@@ -1,0 +1,15 @@
+// T1547.001 - Boot or Logon Autostart Execution: Registry Run Keys
+// Flags a Run/RunOnce registry key pointing to a program in a
+// non-standard location (AppData, Temp, Public) instead of a
+// trusted install path like Program Files - a common persistence
+// technique.
+
+datatable(TimeGenerated:datetime, EventID:int, Image:string, TargetObject:string, Details:string, User:string, Computer:string)
+[
+    datetime(2026-09-25T10:08:00Z), 13, @"C:\Windows\System32\reg.exe", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run\UpdaterSvc", @"C:\Users\jsmith\AppData\Roaming\svchost_update.exe", @"CORP\jsmith", "WORKSTATION-07",
+    datetime(2026-09-25T10:09:00Z), 13, @"C:\Windows\System32\reg.exe", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run\OneDriveSync", @"C:\Program Files\Microsoft OneDrive\OneDrive.exe", @"CORP\rpatel", "WORKSTATION-01"
+]
+| where EventID == 13
+| where TargetObject has_any ("\\Run\\", "\\RunOnce\\")
+| where Details has_any ("AppData", "Temp", "Public")
+| extend Technique = "T1547.001 - Registry Run Key Persistence", Severity = "High"

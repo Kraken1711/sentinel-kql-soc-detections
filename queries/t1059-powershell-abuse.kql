@@ -1,0 +1,14 @@
+// T1059.001 - Command and Scripting Interpreter: PowerShell
+// Flags PowerShell processes launched with 3+ suspicious flags together
+// (-enc, -nop, -w hidden) - a strong signal of an attacker trying to
+// run something quietly and out of sight.
+
+datatable(TimeGenerated:datetime, EventID:int, Image:string, CommandLine:string, User:string, Computer:string)
+[
+    datetime(2026-09-25T10:00:00Z), 1, @"C:\Program Files\Google\Chrome\Application\chrome.exe", "chrome.exe", @"CORP\rpatel", "WORKSTATION-01",
+    datetime(2026-09-25T10:05:00Z), 1, @"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "powershell.exe -nop -w hidden -enc SQBFAFgA...", @"CORP\jsmith", "WORKSTATION-07"
+]
+| where EventID == 1
+| where Image has "powershell"
+| where CommandLine has "-enc" and CommandLine has "-nop" and CommandLine has "-w hidden"
+| extend Technique = "T1059.001 - PowerShell Abuse", Severity = "High"

@@ -1,0 +1,19 @@
+// T1110 - Brute Force (FTP)
+// Statistical/anomaly-based detection on REAL, ML-normalized network flow
+// data (CICIDS2018 dataset). Unlike the endpoint-based rules above, this
+// data has no raw port numbers or byte counts -- values are z-score
+// normalized -- so detection here works by flagging abnormal packet rate
+// RELATIVE to a known baseline, rather than matching an exact known-bad
+// value. This mirrors how real brute-force/DDoS detection works in
+// production: attackers can't hide the sheer volume of rapid attempts
+// the way they can hide a single indicator.
+
+datatable(Timestamp:long, FlowDuration:real, FlowPktsPerSec:real, SynFlagCnt:real, Label:string)
+[
+    16882, -0.011034810332833, -0.3465167952210264, -0.1959429601988659, "Benign",
+    20187, -0.0058914807810642, -0.3465509879917584, -0.1959429601988659, "Benign",
+    23267, -0.0115657527148744, 1.8916617912956653, -0.1959429601988659, "FTP-BruteForce",
+    23283, -0.0115657527148744, 1.8916617912956653, -0.1959429601988659, "FTP-BruteForce"
+]
+| where FlowPktsPerSec > 1.0
+| extend Technique = "T1110 - Brute Force (FTP)", Severity = "High", DetectionNote = strcat("Abnormally high packet rate: ", tostring(FlowPktsPerSec), " (normalized, baseline ~-0.35)")
