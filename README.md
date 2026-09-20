@@ -4,7 +4,7 @@ A set of hand-written Kusto Query Language (KQL) detection queries built in Micr
 
 ## What this is
 
-Four detection rules covering both **endpoint-level** and **network-level** attacker behavior, each tested against a mix of malicious and legitimate real sample activity to confirm the rule correctly distinguishes real threats from normal behavior — not just flagging everything.
+Four detection rules covering both **endpoint-level** and **network-level** attacker behavior, each tested against a mix of malicious and legitimate real sample activity to confirm the rule correctly distinguishes real threats from normal behavior and not just flagging everything.
 
 ## Detections
 
@@ -19,7 +19,7 @@ Four detection rules covering both **endpoint-level** and **network-level** atta
 
 The first three rules use **exact-match logic** — checking for known-bad specific values (a filename, a flag combination, a registry path). This works well for endpoint data where field values are meaningful strings.
 
-The fourth rule (T1110) uses **statistical/anomaly-based logic** instead, because the underlying CICIDS2018 dataset is ML-normalized (z-score scaled) — there are no raw port numbers or byte counts to match exactly, only relative values. So the detection asks "is this significantly higher than the established baseline?" rather than "does this match a known-bad value?" This mirrors how real brute-force and DDoS detection works in production: attackers can't hide the sheer *volume* of rapid attempts the way they can hide a single indicator.
+The fourth rule (T1110) uses **statistical/anomaly-based logic** instead, because the underlying CICIDS2018 dataset is ML-normalized (z-score scaled) as there are no raw port numbers or byte counts to match exactly, only relative values. So the detection asks "is this significantly higher than the established baseline?" rather than "does this match a known-bad value?" This mirrors how real brute-force and DDoS detection works in production: attackers can't hide the sheer *volume* of rapid attempts the way they can hide a single indicator.
 
 Knowing which approach fits which kind of data is itself part of the detection engineering skill this project set out to practice.
 
